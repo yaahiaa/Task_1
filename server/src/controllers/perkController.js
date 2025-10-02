@@ -68,9 +68,19 @@ export async function createPerk(req, res, next) {
   }
 }
 // TODO
-// Update an existing perk by ID and validate only the fields that are being updated 
+// Update an existing perk by ID and validate only the fields that are being updated
 export async function updatePerk(req, res, next) {
-  
+  try{
+    const { title } = req.body;
+    const { error } = perkSchema.validate({ title }, { presence: 'optional' });
+    if (error) return res.status(400).json({ message: error.message });
+    const doc = await Perk.findByIdAndUpdate(req.params.id, { title });
+    res.status(200).json({ perk: doc });
+  }
+  catch(err){
+    if (err.code === 11000) return res.status(409).json({ message: 'Invalid title format' });
+    next(err);
+  }
 }
 
 
